@@ -1,0 +1,9 @@
+# A trace is the accumulator itself: an octal word, then the number of
+# memory cycles (6 microseconds each) it is held for. This one is three
+# periods near 667 Hz, and then the last word is held, which is silence.
+000010 125
+000000 125
+000010 125
+000000 125
+000010 125
+000000 125

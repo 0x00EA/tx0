@@ -1,0 +1,6 @@
+dist-newstyle/
+.toolchain/
+_site/
+__pycache__/
+*.wav
+*.part

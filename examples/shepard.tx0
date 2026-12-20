@@ -1,0 +1,176 @@
+# Three-octave Shepard tone illusion, bummed to 166 words (down from
+# 311), about 4.4 seconds. All three octave weights pack into ONE
+# 12-word table ((u0<<14)|(u1<<9)|u2), with period counts stepping linearly 11..22.
+#
+# Exploits L(s) = H(7 - s) and (~a)+(~b) = ~(a+b) so one 8-word pre-complemented
+# table serves both high and low slot widths. At halt, AC holds 594.
+
+start 0
+
+0     740000   # oct:  cla
+1     200210   # add i_w
+2     000012   # sto ld_w
+3     740000   # cla
+4     200205   # add m10  start cy = 11 (-10)
+5     000217   # sto cy_cur
+6     740000   # cla
+7     200206   # add m12  12 semitones
+10    000221   # sto scnt
+11    740000   # note:  cla
+12    200234   # ld_w:  add t_w  stepped  (u0<<14)|(u1<<9)|u2
+13    600201   # amb mlr  LR = packed weights
+14    700000   # cll  u2
+15    600031   # cyl
+16    600031   # cyl
+17    600031   # cyl
+20    600031   # cyl
+21    600040   # com  ~(u2*16)
+22    000216   # sto u2
+23    740022   # cla lmb pad  reload from LR
+24    640031   # clr cyl  u0 -> 0..2, u1 -> 3..7
+25    600031   # cyl
+26    600031   # cyl
+27    600031   # cyl
+30    000213   # sto tmp  u1 in bits 0..4, u0 in bits 15..17
+31    700000   # cll  u0
+32    600031   # cyl
+33    600031   # cyl
+34    600031   # cyl
+35    600031   # cyl
+36    600040   # com  ~(u0*16)
+37    000214   # sto u0
+40    740000   # cla
+41    200213   # add tmp
+42    640640   # clr com cyr  ~u1 >> 1
+43    600600   # cyr
+44    600600   # cyr
+45    600600   # cyr
+46    600600   # cyr
+47    600600   # cyr
+50    600600   # cyr
+51    600600   # cyr
+52    600600   # cyr
+53    000215   # sto u1  ~(u1*16)
+54    740040   # clc  ~0
+55    000224   # sto h0
+56    200216   # add u2
+57    000225   # sto h1  ~u2
+60    740000   # cla
+61    200215   # add u1
+62    000226   # sto h2  ~u1
+63    200216   # add u2
+64    000227   # sto h3  ~(u1+u2)
+65    200214   # add u0
+66    000233   # sto h7  ~(u0+u1+u2)
+67    740000   # cla
+70    200214   # add u0
+71    000230   # sto h4  ~u0
+72    200216   # add u2
+73    000231   # sto h5  ~(u0+u2)
+74    740000   # cla
+75    200214   # add u0
+76    200215   # add u1
+77    000232   # sto h6  ~(u0+u1)
+100   740000   # cla
+101   200217   # add cy_cur
+102   000222   # sto ccnt
+103   600040   # com  cy - 1
+104   200223   # add total
+105   000223   # sto total
+106   740000   # cyc:  cla
+107   200211   # add i_h0
+110   000120   # sto ld_h
+111   740000   # cla
+112   200212   # add i_h7
+113   000123   # sto ld_l
+114   740000   # cla
+115   200204   # add m8  8 slots
+116   000220   # sto slc
+117   740000   # slot:  cla
+120   200224   # ld_h:  add h0  stepped +1, ~(h[s]*16)
+121   200202   # up:  add s16
+122   400121   # trn up  exits +16
+123   200233   # ld_l:  add h7  stepped -1, L(s)=H(7-s)
+124   200203   # add m31  ~(h[7-s]*16+15), bit 14 = 0
+125   200202   # dn:  add s16
+126   400125   # trn dn  exits +1
+127   200120   # add ld_h  +1 from dn
+130   000120   # sto ld_h
+131   740000   # cla
+132   200123   # add ld_l
+133   200201   # add m1
+134   000123   # sto ld_l
+135   740000   # cla
+136   200220   # add slc
+137   200200   # add one
+140   000220   # sto slc
+141   400117   # trn slot
+142   740000   # cla
+143   200222   # add ccnt
+144   200200   # add one
+145   000222   # sto ccnt
+146   400106   # trn cyc  exits +1
+147   200223   # add total  +1 (completes cy)
+150   000223   # sto total
+151   740000   # cla
+152   200217   # add cy_cur
+153   200201   # add m1  next semitone +1 period
+154   000217   # sto cy_cur
+155   740000   # cla
+156   200012   # add ld_w
+157   200200   # add one
+160   000012   # sto ld_w
+161   740000   # cla
+162   200221   # add scnt
+163   200200   # add one
+164   000221   # sto scnt
+165   400011   # trn note
+166   740000   # cla
+167   200207   # add ocnt
+170   200200   # add one
+171   000207   # sto ocnt
+172   400000   # trn oct
+173   740000   # cla
+174   200223   # add total
+175   630000   # hlt
+
+200   000001   # one:  1
+201   777776   # m1:  minus 1
+202   000020   # s16:  16
+203   777740   # m31:  minus 31
+204   777770   # m8:  minus 7  8 slots
+205   777765   # m10:  minus 10  11 periods
+206   777764   # m12:  minus 11  12 semitones
+207   777775   # ocnt:  minus 2  3 octaves
+210   200234   # i_w:  add t_w
+211   200224   # i_h0:  add h0
+212   200233   # i_h7:  add h7
+213   000000   # tmp:  0
+214   000000   # u0:  0
+215   000000   # u1:  0
+216   000000   # u2:  0
+217   000000   # cy_cur:  0
+220   000000   # slc:  0
+221   000000   # scnt:  0
+222   000000   # ccnt:  0
+223   000000   # total:  0
+224   000000   # h0:  slot 0
+225   000000   # h1:  slot 1
+226   000000   # h2:  slot 2
+227   000000   # h3:  slot 3
+230   000000   # h4:  slot 4
+231   000000   # h5:  slot 5
+232   000000   # h6:  slot 6
+233   000000   # h7:  slot 7
+234   025026   # s=0 u0=0 u1=21 u2=22
+235   026022   # s=1 u0=0 u1=22 u2=18
+236   066016   # s=2 u0=1 u1=22 u2=14
+237   125013   # s=3 u0=2 u1=21 u2=11
+240   125011   # s=4 u0=2 u1=21 u2=9
+241   223007   # s=5 u0=4 u1=19 u2=7
+242   223004   # s=6 u0=4 u1=19 u2=4
+243   261003   # s=7 u0=5 u1=17 u2=3
+244   317002   # s=8 u0=6 u1=15 u2=2
+245   355001   # s=9 u0=7 u1=13 u2=1
+246   355000   # s=10 u0=7 u1=13 u2=0
+247   353000   # s=11 u0=7 u1=11 u2=0

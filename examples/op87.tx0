@@ -1,0 +1,139 @@
+# Syncopated six-phrase study in D-flat major (Op. 87), bummed to 130
+# words, about 16.4 seconds. Each note packs (dur<<14)|pitch; mlr cyl
+# (600231) caches the note in LR while beginning the unpack shift.
+#
+# C4 sits at scale index 3 so cyr on Ab4(4) (200006) yields C4(2)
+# (100003) in one step to patch both Pass-2 bars. At halt, AC = 4308.
+
+start 0
+
+0     740000   # note:  cla
+1     200145   # ld_w:  add song  stepped (dur<<14)|pitch
+2     400076   # trn eot  sentinel < 0
+3     600231   # mlr cyl  LR = note, AC <<= 1
+4     640031   # clr cyl  strip pitch, AC <<= 1
+5     600031   # cyl
+6     600031   # cyl  AC = dur (1..7)
+7     600040   # com  ~dur
+10    200117   # add one  -(dur-1)
+11    000131   # sto dcnt  16th-note counter
+12    740022   # cla lmb pad  reload note from LR
+13    700000   # cll  pitch = 0..6
+14    200125   # add i_sc
+15    000017   # sto ld_sc
+16    740000   # cla
+17    200136   # ld_sc:  add scale  indexed (~h<<17)|(d<<9)|(ce-1)
+20    600201   # amb mlr  LR = scale entry
+21    640740   # clr pen com cyr  strip ~h+ce, ~d>>1
+22    600600   # cyr
+23    600600   # cyr
+24    600600   # cyr
+25    600600   # cyr
+26    000132   # sto hi  ~(d*16)
+27    200122   # add m31  ~(d*16+31)
+30    000133   # sto lo
+31    740022   # cla lmb pad  test ~h in sign
+32    400037   # trn chunk  even k (~h=1)
+33    740000   # cla  odd k: d_lo = d_hi + 1
+34    200133   # add lo
+35    200121   # add m16
+36    000133   # sto lo
+37    740022   # chunk:  cla lmb pad  reload scale from LR
+40    700040   # cll com  -(ce-1)
+41    000134   # sto cyc
+42    600040   # com  ce - 1
+43    200135   # add total
+44    000135   # sto total
+45    740000   # per:  cla
+46    200132   # add hi
+47    200120   # up:  add s16
+50    400047   # trn up  exits +16
+51    200133   # add lo
+52    200120   # dn:  add s16
+53    400052   # trn dn  exits +1
+54    200134   # add cyc  cyc += 1
+55    000134   # sto cyc
+56    400045   # trn per  exits +1
+57    200135   # add total  +1 completes ce
+60    000135   # sto total
+61    740000   # cla
+62    200131   # add dcnt
+63    200117   # add one
+64    000131   # sto dcnt
+65    400037   # trn chunk  repeat 16th-note chunk
+66    740000   # cla
+67    200123   # add gap
+70    200120   # wlp:  add s16
+71    400070   # trn wlp  24 us silent, exits +1
+72    200001   # add ld_w  +1 steps ld_w
+73    000001   # sto ld_w
+74    740040   # clc
+75    400000   # trn note
+76    740000   # eot:  cla
+77    200130   # add pass  -0 pass 1, 0 pass 2
+100   400103   # trn do_p2
+101   200135   # add total  AC is 0 on pass 2
+102   630000   # hlt  4308 total periods
+103   740000   # do_p2:  cla
+104   000130   # sto pass  AC stays 0
+105   200127   # add p2_a  200006 = Ab4 dur=4
+106   000160   # sto b2_a  patch phrase 2
+107   600600   # cyr  100003 = C4 dur=2
+110   000161   # sto b2_b  patch phrase 2
+111   740000   # cla
+112   200126   # add i_sm1  add (song - 1)
+113   000001   # sto ld_w  wlp +1 steps to song
+114   740000   # cla
+115   200124   # add rgap  155 ms inter-half rest
+116   400070   # trn wlp
+117   000001   # one:  1
+120   000020   # s16:  16
+121   777757   # m16:  minus 16
+122   777740   # m31:  minus 31
+123   755620   # gap:  14 ms
+124   466140   # rgap:  155 ms breath
+125   200136   # i_sc:  add scale
+126   200144   # i_sm1:  add (song - 1)
+127   200006   # p2_a:  Ab4 dur=4 (cyr -> C4 dur=2)
+130   777777   # pass:  -0 pass 1 -> 0 pass 2
+131   000000   # dcnt:  0
+132   000000   # hi:  0
+133   000000   # lo:  0
+134   000000   # cyc:  0
+135   000000   # total:  0
+136   542030   # scale:  0 Ab3 d=98 h=0 ~h=1 ce=25 (-3.0c)
+137   527034   # 1 Bb3 d=87 h=0 ~h=1 ce=29 (-2.3c)
+140   110041   # 2 Db4 d=72 h=1 ~h=0 ce=34 (+3.7c)
+141   515037   # 3 C4 d=77 h=0 ~h=1 ce=32 (+2.8c)
+142   100045   # 4 Eb4 d=64 h=1 ~h=0 ce=38 (-1.0c)
+143   471052   # 5 F4 d=57 h=0 ~h=1 ce=43 (+4.5c)
+144   057062   # sc_last:  6 Ab4 d=47 h=1 ~h=0 ce=51 (+5.7c)
+145   040000   # song:  Ab3 dur=1
+146   040001   # Bb3 dur=1
+147   040002   # Db4 dur=1
+150   040001   # Bb3 dur=1
+151   140005   # F4 dur=3
+152   140005   # F4 dur=3
+153   300004   # Eb4 dur=6
+154   040000   # Ab3 dur=1
+155   040001   # Bb3 dur=1
+156   040002   # Db4 dur=1
+157   040001   # Bb3 dur=1
+160   140004   # b2_a:  Eb4 dur=3 -> Ab4 dur=4
+161   140004   # b2_b:  Eb4 dur=3 -> C4 dur=2
+162   140002   # Db4 dur=3
+163   040003   # C4 dur=1
+164   100001   # Bb3 dur=2
+165   040000   # Ab3 dur=1
+166   040001   # Bb3 dur=1
+167   040002   # Db4 dur=1
+170   040001   # Bb3 dur=1
+171   200002   # Db4 dur=4
+172   100004   # Eb4 dur=2
+173   140003   # C4 dur=3
+174   040001   # Bb3 dur=1
+175   200000   # Ab3 dur=4
+176   100000   # Ab3 dur=2
+177   200004   # Eb4 dur=4
+200   340002   # Db4 dur=7
+201   777777   # sentinel:  minus 0

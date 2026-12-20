@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0d110f">
+  <title>TX-0 Bit-14 Console &amp; Loudspeaker</title>
+  <meta name="description" content="Explore 10 classic and melodic programs running on the 1956 MIT TX-0 order code: interactive 18-bit lamps, live bit-tapping, editable core memory, and the Building 26 loudspeaker.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d110f'/%3E%3Cpath d='M3 16h6v-8h7v16h7v-8h6' fill='none' stroke='%2356f086' stroke-width='2.6' stroke-linecap='square'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>TX-0</h1>
+        <p class="tagline">
+          <span>1956 Order Code</span>
+          <span class="slash" aria-hidden="true">/</span>
+          <span>Bit-14 Loudspeaker</span>
+        </p>
+      </div>
+      <nav class="nav-links" aria-label="Project links">
+        <button id="guide-btn" class="nav-btn" type="button" aria-haspopup="dialog" aria-controls="guide-dialog">Guide</button>
+        <a href="https://en.wikipedia.org/wiki/TX-0" target="_blank" rel="noopener noreferrer">TX-0 on Wikipedia</a>
+        <a href="https://github.com/0x00EA/tx0">GitHub</a>
+        <a href="https://github.com/0x00EA/tx0/releases">Releases</a>
+      </nav>
+    </header>
+
+    <div class="mobile-picker">
+      <label for="track-select">Program</label>
+      <select id="track-select" aria-label="Select TX-0 program"></select>
+    </div>
+
+    <main class="layout">
+      <aside class="playlist-rail panel" aria-label="Example programs">
+        <div class="panel-head">
+          <h2>10 Programs</h2>
+          <span id="total-words" class="head-meta">1,276 words</span>
+        </div>
+        <ol id="track-list" class="track-list"></ol>
+      </aside>
+
+      <section class="console panel" aria-label="Bench oscilloscope, register lamps, and transport">
+        <div class="scope-bezel" id="scope-bezel">
+          <canvas id="scope-bg" class="scope-layer scope-bg" aria-hidden="true"></canvas>
+          <div class="scope-overlay" aria-hidden="true"></div>
+          <canvas id="scope-trace" class="scope-layer scope-trace" aria-hidden="true"></canvas>
+          <div class="scope-hud" aria-hidden="true">
+            <span id="hud-bit-pill" class="hud-pill">BENCH SCOPE &middot; AC BIT 14</span>
+            <span class="hud-pill">6 &#181;s CORE &middot; 48 kHz SYNTH</span>
+          </div>
+        </div>
+
+        <section class="reg-bank" aria-label="TX-0 console registers">
+          <div class="reg-bank-head">
+            <span>TAP ANY AC LAMP (0-17)</span>
+            <button id="bit-reset-btn" class="btn-inline" type="button" hidden>Reset Bit 14</button>
+          </div>
+          <div id="bit-ruler" class="bit-ruler" aria-hidden="true"></div>
+          <div id="reg-rows" class="reg-rows"></div>
+          <div class="status-strip">
+            <span id="state-pill" class="status-pill" data-state="idle">IDLE</span>
+            <span id="ir-stat" class="stat-item">IR 11 OPR</span>
+            <span id="step-count" class="stat-item">STEP 0</span>
+            <span id="duty-stat" class="stat-item">B14 0%</span>
+            <span id="pc-mnemonic" class="stat-mnemonic">cla</span>
+          </div>
+        </section>
+
+        <div class="transport">
+          <div class="scrub-panel">
+            <div
+              id="scrub-track"
+              class="scrub-track"
+              role="slider"
+              tabindex="0"
+              aria-label="Playback position"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              aria-valuetext="0.0s"
+            >
+              <canvas id="scrub-canvas" class="scrub-canvas" aria-hidden="true"></canvas>
+            </div>
+            <div class="scrub-meta">
+              <span id="time-readout" class="time-readout">0.0s / 10.0s</span>
+              <button id="mute-btn" class="btn btn-sm" type="button" aria-pressed="false">Sound On</button>
+            </div>
+          </div>
+
+          <div class="transport-row">
+            <button id="prev-btn" class="btn" type="button">Prev</button>
+            <button id="play-btn" class="btn btn-primary" type="button" data-playing="false">Play</button>
+            <button id="next-btn" class="btn" type="button">Next</button>
+            <div class="speed-group" role="group" aria-label="Clock playback speed">
+              <button class="btn btn-speed" type="button" data-rate="1" aria-pressed="true">1&#215;</button>
+              <button class="btn btn-speed" type="button" data-rate="0.5" aria-pressed="false">0.5&#215;</button>
+              <button class="btn btn-speed" type="button" data-rate="0.25" aria-pressed="false">0.25&#215;</button>
+            </div>
+          </div>
+
+          <div class="step-row">
+            <button id="step-back-btn" class="btn btn-sm" type="button">Step &#8722;1</button>
+            <button id="step-fwd-btn" class="btn btn-sm" type="button">Step +1</button>
+            <button id="autostep-btn" class="btn btn-sm" type="button" aria-pressed="false">Auto-Step</button>
+            <button id="click-toggle-btn" class="btn btn-sm" type="button" aria-pressed="true" title="Toggle audible bit transitions while stepping">Clicks</button>
+            <span id="step-badge" class="step-badge">LIVE</span>
+            <a id="download-link" class="btn btn-sm download-btn" href="./audio/bach.wav" download="bach.wav">WAV</a>
+          </div>
+        </div>
+
+        <div class="track-summary">
+          <div class="track-header">
+            <span id="track-index" class="track-index">01 / 10</span>
+            <h2 id="track-title">bach.tx0</h2>
+            <span id="track-words-badge" class="word-badge-lg">134 words</span>
+          </div>
+          <p id="track-work" class="meta-line">J.S. Bach, Prelude in C Major (BWV 846) bars 1-4</p>
+          <p id="track-sound" class="meta-line meta-muted">Baroque 16th-note arpeggios resolving to C5</p>
+          <div id="spotlight-row" class="spotlight-row" aria-label="Hack spotlights"></div>
+          <p id="spotlight-note" class="spotlight-note" hidden></p>
+          <p class="kbd-hint">Space play/pause &middot; &#8593;/&#8595; track &middot; ,/. step &middot; &#8592;/&#8594; scrub</p>
+        </div>
+      </section>
+
+      <section class="asm-pane panel" aria-label="Live core memory and instruction inspector">
+        <div class="asm-bar">
+          <div class="asm-title-group">
+            <span id="source-filename" class="source-filename">examples/bach.tx0</span>
+            <span class="asm-legend">
+              <span class="leg-amber">Amber</span> = self-mod &middot;
+              <span class="leg-cyan">Cyan</span> = edited &middot;
+              Click word to hack
+            </span>
+          </div>
+          <div class="asm-actions">
+            <button id="reset-core-btn" class="btn btn-sm btn-warn" type="button" hidden>Reset Core</button>
+            <button id="follow-toggle" class="btn btn-sm" type="button" aria-pressed="true">Follow PC</button>
+            <button id="copy-btn" class="btn btn-sm" type="button">Copy</button>
+          </div>
+        </div>
+        <div id="asm-view" class="asm-view" role="region" aria-label="TX-0 octal core listing" tabindex="0">
+          <div class="asm-loading">Loading assembly and simulation...</div>
+        </div>
+        <div id="asm-inspector" class="asm-inspector" aria-live="polite">
+          <span class="insp-prefix">TX-0 CORE</span>
+          <span class="insp-sep" aria-hidden="true">&middot;</span>
+          <span class="insp-body">Hover or focus any row to inspect pulses and branch targets.</span>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="guide-dialog" class="guide-dialog" aria-labelledby="guide-title">
+      <div class="guide-dialog-head">
+        <h2 id="guide-title">How 4 Instructions Make Music</h2>
+        <button id="guide-close-btn" class="btn btn-sm" type="button">Close</button>
+      </div>
+      <div class="guide-dialog-body">
+        <div class="guide-grid">
+          <div>
+            <h3>Only Four Orders</h3>
+            <p>
+              Bits 0 and 1 of each 18-bit word pick one order: <code>sto</code> (store AC),
+              <code>add</code> (ones' complement add), <code>trn</code> (transfer if AC sign bit 0 is 1),
+              or <code>opr</code> (micro-ops such as <code>cla</code>, <code>com</code>, <code>cyr</code>,
+              <code>pad</code>, <code>cry</code>, and <code>hlt</code>).
+            </p>
+          </div>
+          <div>
+            <h3>Listening to Core Math</h3>
+            <p>
+              In MIT's Building 26, a loudspeaker sat on accumulator bit 14. Toggling that single bit inside
+              timed countdown loops creates musical pitch. Click any lamp in the <strong>AC</strong> row to
+              hear bit 0 (branch sign pulses) through bit 17 (least significant carry chatter).
+            </p>
+          </div>
+          <div>
+            <h3>Hacking Live Memory</h3>
+            <p>
+              Click any 6-digit octal word in the listing to patch an opcode, loop bound, or pitch divisor in place.
+              The simulator re-computes core execution and 48 kHz audio immediately, and <code>WAV*</code> exports
+              your hacked recording.
+            </p>
+          </div>
+        </div>
+        <footer class="colophon">
+          Historical scope: combines the 1956 MIT Lincoln Laboratory
+          <a href="https://en.wikipedia.org/wiki/TX-0" target="_blank" rel="noopener noreferrer">TX-0</a>
+          4-instruction / 64K-address order code with MIT Building 26's 1958 6 &#181;s cycle and AC bit-14 loudspeaker
+          through an assumed 120 Hz-5 kHz console monitor stage.
+        </footer>
+      </div>
+    </dialog>
+  </div>
+</body>
+</html>

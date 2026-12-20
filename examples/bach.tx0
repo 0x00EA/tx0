@@ -1,0 +1,144 @@
+# J.S. Bach, Prelude in C Major (BWV 846) bars 1-4 + C5, bummed to 134
+# words (down from 243), about 8.8 seconds. Each bar rewinds 3 and
+# 5 slots in place across 21 packed words with zero arpeggio copy buffer.
+#
+# Combined 4-op clr pen com cyr (0640740) strips half-step and cycle bits
+# while forming ~(d*16). At halt, AC holds total periods, 3713.
+
+start 0
+
+0     740000   # bar:  cla
+1     200144   # add m2  2 passes/bar
+2     000160   # sto rcnt
+3     740000   # pass:  cla
+4     200147   # add m5  5 notes
+5     000157   # sto ncnt
+6     740040   # clc
+7     000161   # sto triad  -0: replay upper triad
+10    740000   # note:  cla
+11    200163   # ld_n:  add t_bars  stepped
+12    600201   # amb mlr  LR = (half<<17)|(d<<9)|(cy-1)
+13    700040   # cll com  -(cy-1)
+14    000156   # sto cyc
+15    600040   # com  cy - 1
+16    200162   # add total
+17    000162   # sto total
+20    740022   # cla lmb pad  reload from LR
+21    640740   # clr pen com cyr  4 ops: strip cy+half, ~d>>1
+22    600600   # cyr
+23    600600   # cyr
+24    600600   # cyr
+25    600600   # cyr
+26    000154   # sto hi  ~(d*16)
+27    200143   # add m31  ~(d*16+31)
+30    000155   # sto lo
+31    740022   # cla lmb pad  test half bit in sign
+32    400105   # trn odd_k
+33    740000   # per:  cla
+34    200154   # add hi
+35    200141   # up:  add s16
+36    400035   # trn up  exits +16
+37    200155   # add lo
+40    200141   # dn:  add s16
+41    400040   # trn dn  exits +1
+42    200156   # add cyc  cyc += 1
+43    000156   # sto cyc
+44    400033   # trn per  exits +1
+45    200162   # add total  +1 (completes cy)
+46    000162   # sto total
+47    740000   # cla
+50    200153   # add gap
+51    200141   # wlp:  add s16
+52    400051   # trn wlp  24 us silent, exits +1
+53    200011   # add ld_n  +1 from wlp
+54    000011   # sto ld_n
+55    740000   # cla
+56    200157   # add ncnt
+57    200140   # add one
+60    000157   # sto ncnt
+61    400010   # trn note
+62    740000   # cla
+63    200161   # add triad
+64    400112   # trn do_triad
+65    740000   # cla
+66    200160   # add rcnt
+67    200140   # add one
+70    000160   # sto rcnt
+71    400123   # trn rep_bar
+72    740000   # cla
+73    200151   # add bcnt
+74    200140   # add one
+75    000151   # sto bcnt
+76    400000   # trn bar
+77    740000   # cla
+100   200152   # add fin
+101   400131   # trn do_fin
+102   740000   # cla
+103   200162   # add total
+104   630000   # hlt
+105   740000   # odd_k:  cla
+106   200155   # add lo
+107   200142   # add m16  d_lo = d_hi + 1
+110   000155   # sto lo
+111   400033   # trn per  lo < 0
+112   740000   # do_triad:  cla
+113   000161   # sto triad
+114   200011   # add ld_n
+115   200145   # add m3  rewind 3
+116   000011   # sto ld_n
+117   740000   # cla
+120   200146   # add m3_c  3 triad notes
+121   000157   # sto ncnt
+122   400010   # trn note
+123   740000   # rep_bar:  cla
+124   200011   # add ld_n
+125   200150   # add m5_s  rewind 5
+126   000011   # sto ld_n
+127   740040   # clc
+130   400003   # trn pass
+131   740000   # do_fin:  cla
+132   000152   # sto fin
+133   740040   # clc
+134   000157   # sto ncnt  1 finale note
+135   400010   # trn note
+
+140   000001   # one:  1
+141   000020   # s16:  16
+142   777757   # m16:  minus 16
+143   777740   # m31:  minus 31
+144   777776   # m2:  minus 1  2 passes
+145   777774   # m3:  minus 3  rewind triad
+146   777775   # m3_c:  minus 2  3 triad notes
+147   777773   # m5:  minus 4  5 notes
+150   777772   # m5_s:  minus 5  rewind bar
+151   777774   # bcnt:  minus 3  4 bars
+152   777777   # fin:  minus 0  finale once
+153   753100   # gap:  16 ms
+154   000000   # hi:  0
+155   000000   # lo:  0
+156   000000   # cyc:  0
+157   000000   # ncnt:  0
+160   000000   # rcnt:  0
+161   000000   # triad:  0
+162   000000   # total:  0
+163   115034   # C C4 k=154 cy=29
+164   474044   # C E4 k=121 cy=37
+165   462053   # C G4 k=101 cy=44
+166   445071   # C C5 k=75 cy=58
+167   035111   # C E5 k=58 cy=74
+170   115034   # Dm7/C C4 k=154 cy=29
+171   504040   # Dm7/C D4 k=137 cy=33
+172   055060   # Dm7/C A4 k=90 cy=49
+173   041101   # Dm7/C D5 k=66 cy=66
+174   433115   # Dm7/C F5 k=55 cy=78
+175   122033   # G7/B B3 k=164 cy=28
+176   504040   # G7/B D4 k=137 cy=33
+177   462053   # G7/B G4 k=101 cy=44
+200   041101   # G7/B D5 k=66 cy=66
+201   433115   # G7/B F5 k=55 cy=78
+202   115034   # C C4 k=154 cy=29
+203   474044   # C E4 k=121 cy=37
+204   462053   # C G4 k=101 cy=44
+205   445071   # C C5 k=75 cy=58
+206   035111   # C E5 k=58 cy=74
+207   445416   # finale C5 k=75 cy=271

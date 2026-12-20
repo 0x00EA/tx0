@@ -1,0 +1,127 @@
+# 4-bar Megalovania riff on bit 14, bummed to 117 words (down from
+# 167), about 8.3 seconds. Pitch and cycle counts pack into one
+# 18-bit word ((d<<9)|(cy-1)) unpacked via cll com and clr com cyr.
+#
+# Residual AC (+16 from up, +1 from dn, per, and 2-word wlp) eliminates
+# inner constants and loop padding. At halt, AC holds total periods, 2238.
+
+start 0
+
+0     740000   # bar:  cla
+1     200135   # ld_b:  add t_bass  stepped
+2     000141   # sto b_0
+3     000142   # sto b_1
+4     740000   # cla
+5     200126   # add i_np
+6     000016   # sto ld_np
+7     740000   # cla
+10    200127   # add i_ng
+11    000053   # sto ld_ng
+12    740000   # cla
+13    200123   # add m10  10 notes/bar
+14    000133   # sto ncnt
+15    740000   # note:  cla
+16    200141   # ld_np:  add b_0  stepped  (d<<9)|(cy-1)
+17    600201   # amb mlr  LR = packed note
+20    700040   # cll com  -(cy-1)
+21    000132   # sto cyc
+22    600040   # com  cy - 1
+23    200134   # add total
+24    000134   # sto total
+25    740022   # cla lmb pad  reload from LR
+26    640640   # clr com cyr  ~d shifted 1
+27    600600   # cyr
+30    600600   # cyr
+31    600600   # cyr
+32    600600   # cyr
+33    000130   # sto hi  ~(d*16)
+34    200122   # add m31  ~(d*16+31)
+35    000131   # sto lo
+36    740000   # per:  cla
+37    200130   # add hi
+40    200121   # up:  add s16
+41    400040   # trn up  exits +16
+42    200131   # add lo
+43    200121   # dn:  add s16
+44    400043   # trn dn  exits +1
+45    200132   # add cyc  cyc += 1
+46    000132   # sto cyc
+47    400036   # trn per  exits +1
+50    200134   # add total  +1 (completes cy)
+51    000134   # sto total
+52    740000   # cla
+53    200154   # ld_ng:  add b_g0  stepped
+54    200121   # wlp:  add s16
+55    400054   # trn wlp  24 us silent, exits +1
+56    200016   # add ld_np  +1 from wlp
+57    000016   # sto ld_np
+60    740000   # cla
+61    200053   # add ld_ng
+62    200120   # add one
+63    000053   # sto ld_ng
+64    740000   # cla
+65    200133   # add ncnt
+66    200120   # add one
+67    000133   # sto ncnt
+70    400015   # trn note
+71    740000   # cla
+72    200001   # add ld_b
+73    200120   # add one
+74    000001   # sto ld_b
+75    740000   # cla
+76    200124   # add bcnt
+77    200120   # add one
+100   000124   # sto bcnt
+101   400000   # trn bar
+102   740000   # cla
+103   200125   # add fin
+104   400110   # trn do_fin
+105   740000   # cla
+106   200134   # add total
+107   630000   # hlt
+110   740000   # do_fin:  cla
+111   000125   # sto fin
+112   000124   # sto bcnt
+113   740040   # clc
+114   000133   # sto ncnt  1 finale note
+115   400015   # trn note
+
+120   000001   # one:  1
+121   000020   # s16:  16
+122   777740   # m31:  minus 31
+123   777766   # m10:  minus 9  10 notes/bar
+124   777774   # bcnt:  minus 3  4 bars
+125   777777   # fin:  minus 0  finale once
+126   200141   # i_np:  add b_0
+127   200154   # i_ng:  add b_g0
+130   000000   # hi:  0
+131   000000   # lo:  0
+132   000000   # cyc:  0
+133   000000   # ncnt:  0
+134   000000   # total:  0
+135   104033   # D4 d=68 cy=28
+136   115030   # C4 d=77 cy=25
+137   122027   # B3 d=82 cy=24
+140   127025   # Bb3 d=87 cy=22
+141   000000   # b_0:  slot 0 bass
+142   000000   # b_1:  slot 1 bass
+143   041130   # D5 d=33 cy=89
+144   055143   # A4 d=45 cy=100
+145   060074   # Ab4 d=48 cy=61
+146   063100   # G4 d=51 cy=65
+147   071113   # F4 d=57 cy=76
+150   104034   # D4 d=68 cy=29
+151   071042   # F4 d=57 cy=35
+152   063046   # G4 d=51 cy=39
+153   104077   # D4 d=68 cy=64
+154   730720   # b_g0:  slot 0 gap 30 ms
+155   730720   # slot 1 gap 30 ms
+156   575600   # D5 gap 100 ms
+157   503120   # A4 gap 145 ms
+160   575600   # Ab4 gap 100 ms
+161   621220   # G4 gap 85 ms
+162   722320   # F4 gap 35 ms
+163   737320   # D4 gap 25 ms
+164   737320   # F4 gap 25 ms
+165   737320   # G4 gap 25 ms
+166   745740   # D4 gap 20 ms

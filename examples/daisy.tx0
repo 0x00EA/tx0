@@ -1,0 +1,71 @@
+# Daisy Bell (Bicycle Built for Two) in G major, bummed to 60 words
+# (down from 115), about 7.6 seconds. Each 18-bit word packs pitch
+# and half-cycles ((d<<9)|h), terminated by minus zero.
+#
+# Combined cll cyl and clr com cyr micro-ops, LR caching, and residual AC
+# (+16 from up, +1 from dn, per, and wlp) eliminate counter constants and
+# wait-loop padding. At halt, AC holds total periods, 2758.
+
+start 0
+
+0     740000   # note:  cla
+1     200067   # ld_n:  add tbl  stepped  (d<<9)|h
+2     400047   # trn done  sentinel < 0
+3     600201   # amb mlr  LR = packed note
+4     700031   # cll cyl  2*h
+5     600040   # com  -(2*h) => 2*h+1 periods
+6     000065   # sto cyc
+7     600040   # com  2*h
+10    200066   # add total
+11    000066   # sto total
+12    740022   # cla lmb pad  reload from LR
+13    640640   # clr com cyr  ~d shifted 1
+14    600600   # cyr
+15    600600   # cyr
+16    600600   # cyr
+17    600600   # cyr
+20    000063   # sto hi  ~(d*16), bit 14 = 1
+21    200061   # add m31  ~(d*16+31), bit 14 = 0
+22    000064   # sto lo
+23    740000   # per:  cla
+24    200063   # add hi
+25    200060   # up:  add s16
+26    400025   # trn up  exits +16
+27    200064   # add lo
+30    200060   # dn:  add s16
+31    400030   # trn dn  exits +1
+32    200065   # add cyc  cyc += 1
+33    000065   # sto cyc
+34    400023   # trn per  exits +1
+35    200066   # add total  +1 (completes 2*h+1)
+36    000066   # sto total
+37    740000   # cla
+40    200062   # add gap
+41    200060   # wlp:  add s16
+42    400041   # trn wlp  24 us silent, exits +1
+43    200001   # add ld_n  +1 from wlp
+44    000001   # sto ld_n
+45    740040   # clc
+46    400000   # trn note
+47    740000   # done:  cla
+50    200066   # add total
+51    630000   # hlt
+
+60    000020   # s16:  16
+61    777740   # m31:  minus 31
+62    705300   # gap:  45 ms silent
+63    000000   # hi:  0
+64    000000   # lo:  0
+65    000000   # cyc:  0
+66    000000   # total:  0
+67    041425   # D5 d=33 cyc=555
+70    050347   # B4 d=40 cyc=463
+71    063267   # G4 d=51 cyc=367
+72    104213   # D4 d=68 cyc=279
+73    075056   # E4 d=61 cyc=93
+74    066064   # F#4 d=54 cyc=105
+75    063067   # G4 d=51 cyc=111
+76    075144   # E4 d=61 cyc=201
+77    063067   # G4 d=51 cyc=111
+100   104354   # D4 d=68 cyc=473
+101   777777   # sentinel:  minus 0

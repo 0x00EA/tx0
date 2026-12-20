@@ -1,0 +1,175 @@
+# Two-bar 16th-note drum machine (32 steps near 120 BPM), bummed to 165
+# words (down from 218), about 4.0 seconds. All 32 two-bit steps pack
+# into 4 words (8 steps/word); kick and snare share one falling-pitch body loop.
+#
+# Snare and hi-hat share one LFSR noise loop using opr nop holds across 1780
+# shifts, with a 2-word silent wait loop. At halt, AC holds 129968.
+
+start 0
+
+0     740000   # cla
+1     200216   # add tap
+2     600201   # amb mlr  LR = LFSR tap
+3     740000   # word:  cla
+4     200242   # ld_w:  add pat  stepped  8 steps/word
+5     000232   # sto pw
+6     740000   # cla
+7     200214   # add m8  8 steps/word
+10    000234   # sto scnt
+11    740000   # step:  cla
+12    200232   # add pw
+13    000233   # sto cur
+14    600031   # cyl
+15    600031   # cyl
+16    000232   # sto pw  advance 2 bits
+17    740000   # cla
+20    200233   # add cur
+21    400040   # trn hi_v  1x = kick/snare
+22    600031   # cyl  bit 1 -> sign
+23    400027   # trn do_hat  01 = hat
+24    740000   # cla
+25    200231   # add w_rest
+26    400166   # trn wlp  00 = rest
+27    740000   # do_hat:  cla
+30    000240   # sto ndel  crisp hat
+31    200225   # add h_noise
+32    000236   # sto cnt
+33    740000   # cla
+34    200230   # add w_hat
+35    000241   # sto wcnt
+36    740040   # clc
+37    400127   # trn noise
+40    600031   # hi_v:  cyl  bit 1 -> sign
+41    400056   # trn do_snr  11 = snare
+42    740000   # cla
+43    000237   # sto after_b  0: skip noise
+44    200220   # add k_d0
+45    000235   # sto d
+46    740000   # cla
+47    200221   # add k_cyc
+50    000236   # sto cnt
+51    740000   # cla
+52    200226   # add w_kick
+53    000241   # sto wcnt
+54    740040   # clc
+55    400071   # trn body
+56    740040   # do_snr:  clc
+57    000237   # sto after_b  -0: noise after body
+60    740000   # cla
+61    200222   # add s_d0
+62    000235   # sto d
+63    740000   # cla
+64    200223   # add s_body
+65    000236   # sto cnt
+66    740000   # cla
+67    200227   # add w_snare
+70    000241   # sto wcnt
+71    740000   # body:  cla
+72    200235   # add d
+73    200211   # add ten
+74    000235   # sto d
+75    600031   # cyl
+76    600031   # cyl
+77    600031   # cyl
+100   600031   # cyl
+101   600040   # com  ~(d*16), bit 14 = 1
+102   000233   # sto cur  reuse cur
+103   200213   # b_hi:  add s16
+104   400103   # trn b_hi  exits +16
+105   200233   # add cur
+106   200212   # add m31  ~(d*16+15), bit 14 = 0
+107   200213   # b_lo:  add s16
+110   400107   # trn b_lo  exits +1
+111   200236   # add cnt  +1 from b_lo
+112   000236   # sto cnt
+113   400071   # trn body
+114   740000   # cla
+115   200237   # add after_b
+116   400122   # trn s_nset
+117   740000   # cla
+120   200241   # add wcnt
+121   400166   # trn wlp
+122   740000   # s_nset:  cla
+123   200224   # add s_noise
+124   000236   # sto cnt
+125   740040   # clc
+126   000240   # sto ndel  snare hold
+127   740000   # noise:  cla
+130   200217   # add lx
+131   600600   # cyr
+132   400151   # trn n_fed
+133   000217   # n_kp:  sto lx
+134   600000   # nop
+135   600000   # nop
+136   740000   # cla
+137   200240   # add ndel
+140   400153   # trn n_hold
+141   740000   # n_nxt:  cla
+142   200236   # add cnt
+143   200210   # add one
+144   000236   # sto cnt
+145   400127   # trn noise
+146   740000   # cla
+147   200241   # add wcnt
+150   400166   # trn wlp
+151   600022   # n_fed:  lmb pad  XOR tap
+152   400133   # trn n_kp
+153   740000   # n_hold:  cla
+154   200217   # add lx
+155   600000   # nop  hold snare bit 14
+156   600000   # nop  hold snare bit 14
+157   600000   # nop  hold snare bit 14
+160   600000   # nop  hold snare bit 14
+161   600000   # nop  hold snare bit 14
+162   600000   # nop  hold snare bit 14
+163   600000   # nop  hold snare bit 14
+164   740040   # clc
+165   400141   # trn n_nxt
+166   200213   # wlp:  add s16
+167   400166   # trn wlp  24 us silent, exits +1
+170   200234   # add scnt  +1 from wlp
+171   000234   # sto scnt
+172   400011   # trn step
+173   740000   # cla
+174   200004   # add ld_w
+175   200210   # add one
+176   000004   # sto ld_w
+177   740000   # cla
+200   200215   # add wcnt_p
+201   200210   # add one
+202   000215   # sto wcnt_p
+203   400003   # trn word
+204   740000   # cla
+205   200217   # add lx  final LFSR
+206   630000   # hlt
+
+210   000001   # one:  1
+211   000012   # ten:  10
+212   777740   # m31:  minus 31
+213   000020   # s16:  16
+214   777770   # m8:  minus 7  8 steps/word
+215   777774   # wcnt_p:  minus 3  4 pattern words
+216   002000   # tap:  x^18 + x^11 + 1
+217   000001   # lx:  1
+220   000006   # k_d0:  kick pre-inc (+10 -> 16)
+221   777762   # k_cyc:  14 cycles
+222   000043   # s_d0:  snare pre-inc (+10 -> 45)
+223   777774   # s_body:  4 cycles
+224   777514   # s_noise:  180 LFSR ticks
+225   777634   # h_noise:  100 LFSR ticks
+226   650560   # w_kick:  67 ms
+227   665600   # w_snare:  57 ms
+230   573120   # w_hat:  102 ms
+231   535160   # w_rest:  125 ms
+232   000000   # pw:  0
+233   000000   # cur:  0
+234   000000   # scnt:  0
+235   000000   # d:  0
+236   000000   # cnt:  0
+237   000000   # after_b:  0
+240   000000   # ndel:  0
+241   000000   # wcnt:  0
+242   411430   # pat word 0
+243   111444   # pat word 1
+244   415420   # pat word 2
+245   415674   # pat word 3

@@ -1,0 +1,119 @@
+# Recaman's sequence (n = 1 to 64) in D minor, bummed to 110 words
+# (down from 161), about 8.2 seconds. Core registers 1000 to 1777
+# hold the visited bitmap; ones' complement cur + (~n) rejects cand <= 0.
+#
+# Combined cll shr, cll com, and clr com cyr unpack a 16-word (d<<9)|(cy-1)
+# scale table with a 2-word silent wait loop. At halt, AC holds a(64), 26.
+
+start 0
+
+0     740040   # clc  mark visited[0]
+1     001000   # sto 1000
+2     740000   # step:  cla
+3     200127   # add step_n
+4     600040   # com  -n
+5     200131   # add cur  cand = cur - n
+6     400022   # trn go_fwd  cand <= 0
+7     000132   # sto cand
+10    200123   # add op_add_vis
+11    000013   # sto chk_vis
+12    740000   # cla
+13    201000   # chk_vis:  add 1000  stepped
+14    400022   # trn go_fwd  already visited
+15    740000   # cla
+16    200132   # add cand
+17    000131   # sto cur
+20    740040   # clc
+21    400026   # trn mark
+22    740000   # go_fwd:  cla
+23    200131   # add cur
+24    200127   # add step_n
+25    000131   # sto cur
+26    740000   # mark:  cla
+27    200124   # add op_sto_vis
+30    200131   # add cur
+31    000033   # sto st_vis
+32    740040   # clc
+33    001000   # st_vis:  sto 1000  stepped
+34    740000   # cla
+35    200131   # add cur
+36    600031   # cyl
+37    600031   # cyl
+40    600031   # cyl
+41    600031   # cyl
+42    600031   # cyl
+43    700400   # cll shr  clear left 9 bits and shift 1
+44    600400   # shr
+45    600400   # shr
+46    600400   # shr
+47    600400   # shr
+50    200125   # add i_sc
+51    000053   # sto ld_sc
+52    740000   # cla
+53    200136   # ld_sc:  add scale  indexed
+54    600201   # amb mlr  LR = (d<<9)|(cy-1)
+55    700040   # cll com  -(cy-1)
+56    000135   # sto cyc
+57    740022   # cla lmb pad  reload from LR
+60    640640   # clr com cyr  ~d shifted 1
+61    600600   # cyr
+62    600600   # cyr
+63    600600   # cyr
+64    600600   # cyr
+65    000133   # sto hi  ~(d*16)
+66    200122   # add m31  ~(d*16+31)
+67    000134   # sto lo
+70    740000   # per:  cla
+71    200133   # add hi
+72    200121   # up:  add s16
+73    400072   # trn up  exits +16
+74    200134   # add lo
+75    200121   # dn:  add s16
+76    400075   # trn dn  exits +1
+77    200135   # add cyc  cyc += 1
+100   000135   # sto cyc
+101   400070   # trn per
+102   740000   # cla
+103   200126   # add gap
+104   200121   # wlp:  add s16
+105   400104   # trn wlp  24 us silent, exits +1
+106   200127   # add step_n  +1 from wlp
+107   000127   # sto step_n
+110   740000   # cla
+111   200130   # add ncnt
+112   200120   # add one
+113   000130   # sto ncnt
+114   400002   # trn step
+115   740000   # cla
+116   200131   # add cur  a(64)
+117   630000   # hlt
+120   000001   # one:  1
+121   000020   # s16:  16
+122   777740   # m31:  minus 31
+123   201000   # op_add_vis:  add 1000
+124   001000   # op_sto_vis:  sto 1000
+125   200136   # i_sc:  add scale
+126   740560   # gap:  24 ms
+127   000001   # step_n:  1
+130   777700   # ncnt:  minus 63  64 terms
+131   000000   # cur:  0
+132   000000   # cand:  0
+133   000000   # hi:  0
+134   000000   # lo:  0
+135   000000   # cyc:  0
+136   213016   # D3 d=139 cy=15
+137   174020   # E3 d=124 cy=17
+140   165021   # F3 d=117 cy=18
+141   150023   # G3 d=104 cy=20
+142   134026   # A3 d=92 cy=23
+143   127027   # Bb3 d=87 cy=24
+144   115032   # C4 d=77 cy=27
+145   104036   # D4 d=68 cy=31
+146   075041   # E4 d=61 cy=34
+147   071043   # F4 d=57 cy=36
+150   063047   # G4 d=51 cy=40
+151   055055   # A4 d=45 cy=46
+152   052060   # Bb4 d=42 cy=49
+153   045066   # C5 d=37 cy=55
+154   041074   # D5 d=33 cy=61
+155   035104   # E5 d=29 cy=69

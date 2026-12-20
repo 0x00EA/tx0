@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: linux-x86_64
+            bundle_wavs: "true"
+          - os: macos-latest
+            target: macos-arm64
+            bundle_wavs: "false"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: haskell-actions/setup@v2
+        with:
+          ghc-version: "9.10"
+          cabal-version: "latest"
+      - name: Build and test
+        run: |
+          cabal update
+          cabal build all
+          cabal test --test-show-details=failures
+      - name: Package binary archive
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          bin="$(cabal list-bin exe:tx0-audio)"
+          mkdir -p staging dist
+          cp "$bin" LICENSE README.md staging/
+          tar -C staging -czf "dist/tx0-audio-${GITHUB_REF_NAME}-${TARGET}.tar.gz" tx0-audio LICENSE README.md
+      - name: Render and archive WAV examples
+        if: matrix.bundle_wavs == 'true'
+        run: |
+          make examples
+          zip "dist/tx0-${GITHUB_REF_NAME}-examples-wav.zip" ./*.wav
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.target }}
+          path: dist/*
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: dist
+      - name: Checksum release assets
+        run: |
+          cd dist
+          sha256sum * > ../SHA256SUMS
+          mv ../SHA256SUMS .
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* --generate-notes --title "${GITHUB_REF_NAME}"

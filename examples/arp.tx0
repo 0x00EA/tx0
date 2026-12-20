@@ -1,0 +1,116 @@
+# Fast 35 Hz chiptune chord arpeggiation, bummed to 106 words
+# (down from 208), about 8.4 seconds. Each triad tone packs
+# (d<<9)|(cy-1) in one 18-bit word and rewinds in place with zero buffer.
+#
+# Combined cll com and clr com cyr micro-ops plus residual-AC counting
+# drive Am-F-C-G, Am-F-Dm-E, Am. At halt, AC holds total periods, 2332.
+
+start 0
+
+0     740000   # chord:  cla
+1     200115   # add m11  11 triad cycles
+2     000123   # sto rcnt
+3     740000   # pass:  cla
+4     200114   # add m3_c  3 tones
+5     000122   # sto ncnt
+6     740000   # tone:  cla
+7     200125   # ld_n:  add t_ch  stepped
+10    400076   # trn done  sentinel < 0
+11    600201   # amb mlr  LR = (d<<9)|(cy-1)
+12    700040   # cll com  -(cy-1)
+13    000121   # sto cyc
+14    600040   # com  cy - 1
+15    200124   # add total
+16    000124   # sto total
+17    740022   # cla lmb pad  reload from LR
+20    640640   # clr com cyr  ~d shifted 1
+21    600600   # cyr
+22    600600   # cyr
+23    600600   # cyr
+24    600600   # cyr
+25    000117   # sto hi  ~(d*16)
+26    200112   # add m31  ~(d*16+31)
+27    000120   # sto lo
+30    740000   # per:  cla
+31    200117   # add hi
+32    200111   # up:  add s16
+33    400032   # trn up  exits +16
+34    200120   # add lo
+35    200111   # dn:  add s16
+36    400035   # trn dn  exits +1
+37    200121   # add cyc  cyc += 1
+40    000121   # sto cyc
+41    400030   # trn per  exits +1
+42    200124   # add total  +1 (completes cy)
+43    000124   # sto total
+44    740000   # cla
+45    200007   # add ld_n
+46    200110   # add one
+47    000007   # sto ld_n
+50    740000   # cla
+51    200122   # add ncnt
+52    200110   # add one
+53    000122   # sto ncnt
+54    400006   # trn tone
+55    740000   # cla
+56    200123   # add rcnt
+57    200110   # add one
+60    000123   # sto rcnt
+61    400070   # trn rew
+62    740000   # cla
+63    200116   # add gap
+64    200111   # wlp:  add s16
+65    400064   # trn wlp  14 ms breath
+66    740040   # clc
+67    400000   # trn chord
+70    740000   # rew:  cla
+71    200007   # add ld_n
+72    200113   # add m3  rewind 3
+73    000007   # sto ld_n
+74    740040   # clc
+75    400003   # trn pass
+76    740000   # done:  cla
+77    200124   # add total
+100   630000   # hlt
+
+110   000001   # one:  1
+111   000020   # s16:  16
+112   777740   # m31:  minus 31
+113   777774   # m3:  minus 3  rewind triad
+114   777775   # m3_c:  minus 2  3 tones
+115   777765   # m11:  minus 10  11 passes
+116   755600   # gap:  14 ms breath
+117   000000   # hi:  0
+120   000000   # lo:  0
+121   000000   # cyc:  0
+122   000000   # ncnt:  0
+123   000000   # rcnt:  0
+124   000000   # total:  0
+125   134005   # Am A3 d=92 cy=6
+126   115006   # Am C4 d=77 cy=7
+127   075010   # Am E4 d=61 cy=9
+130   165004   # F F3 d=117 cy=5
+131   134005   # F A3 d=92 cy=6
+132   115006   # F C4 d=77 cy=7
+133   115006   # C C4 d=77 cy=7
+134   075010   # C E4 d=61 cy=9
+135   063012   # C G4 d=51 cy=11
+136   150004   # G G3 d=104 cy=5
+137   122006   # G B3 d=82 cy=7
+140   104007   # G D4 d=68 cy=8
+141   134005   # Am A3 d=92 cy=6
+142   075010   # Am E4 d=61 cy=9
+143   055013   # Am A4 d=45 cy=12
+144   165004   # F F3 d=117 cy=5
+145   115006   # F C4 d=77 cy=7
+146   071011   # F F4 d=57 cy=10
+147   104007   # Dm D4 d=68 cy=8
+150   071011   # Dm F4 d=57 cy=10
+151   055013   # Dm A4 d=45 cy=12
+152   174004   # E E3 d=124 cy=5
+153   122006   # E B3 d=82 cy=7
+154   060013   # E G#4 d=48 cy=12
+155   134005   # Am A3 d=92 cy=6
+156   115006   # Am C4 d=77 cy=7
+157   075010   # Am E4 d=61 cy=9
+160   777777   # sentinel:  minus 0

@@ -1,0 +1,135 @@
+# Korobeiniki (Tetris Theme A) in B minor, bummed to 124 words
+# (down from 187), about 11.0 seconds. Each note packs
+# (dur<<14)|pitch unpacked via clr cyl (4 ops) and cll (1 op) into an
+# 8-word (d<<9)|(ce-1) scale table.
+#
+# Ones' complement (~dur + 1) simultaneously branches on rests and sets the
+# eighth-note repeat counter with no multiply loop. At halt, AC holds 3099.
+
+start 0
+
+0     740000   # note:  cla
+1     200134   # ld_w:  add song  stepped  (dur<<14)|pitch
+2     400076   # trn done  sentinel < 0
+3     000116   # sto cur
+4     640031   # clr cyl  rotate dur to bottom
+5     600031   # cyl
+6     600031   # cyl
+7     600031   # cyl
+10    600040   # com  ~dur
+11    200110   # add one  -(dur-1), or +1 if rest
+12    400016   # trn nz  dur >= 1
+13    740000   # cla
+14    200114   # add rgap  175 ms rest
+15    400070   # trn wlp
+16    000117   # nz:  sto dcnt  -(dur-1)
+17    740000   # cla
+20    200116   # add cur
+21    700000   # cll  pitch = 0..7
+22    200115   # add i_sc
+23    000025   # sto ld_sc
+24    740000   # cla
+25    200124   # ld_sc:  add scale  indexed  (d<<9)|(ce-1)
+26    600201   # amb mlr  LR = packed scale entry
+27    640640   # clr com cyr  ~d shifted 1
+30    600600   # cyr
+31    600600   # cyr
+32    600600   # cyr
+33    600600   # cyr
+34    000120   # sto hi  ~(d*16)
+35    200112   # add m31  ~(d*16+31)
+36    000121   # sto lo
+37    740022   # chunk:  cla lmb pad  reload scale from LR
+40    700040   # cll com  -(ce-1)
+41    000122   # sto cyc
+42    600040   # com  ce - 1
+43    200123   # add total
+44    000123   # sto total
+45    740000   # per:  cla
+46    200120   # add hi
+47    200111   # up:  add s16
+50    400047   # trn up  exits +16
+51    200121   # add lo
+52    200111   # dn:  add s16
+53    400052   # trn dn  exits +1
+54    200122   # add cyc  cyc += 1
+55    000122   # sto cyc
+56    400045   # trn per  exits +1
+57    200123   # add total  +1 (completes ce)
+60    000123   # sto total
+61    740000   # cla
+62    200117   # add dcnt
+63    200110   # add one
+64    000117   # sto dcnt
+65    400037   # trn chunk  repeat eighth-note chunk
+66    740000   # cla
+67    200113   # add gap
+70    200111   # wlp:  add s16
+71    400070   # trn wlp  24 us silent, exits +1
+72    200001   # add ld_w  +1 from wlp
+73    000001   # sto ld_w
+74    740040   # clc
+75    400000   # trn note
+76    740000   # done:  cla
+77    200123   # add total
+100   630000   # hlt
+
+110   000001   # one:  1
+111   000020   # s16:  16
+112   777740   # m31:  minus 31
+113   736100   # gap:  26 ms
+114   434060   # rgap:  175 ms rest
+115   200124   # i_sc:  add scale
+116   000000   # cur:  0
+117   000000   # dcnt:  0
+120   000000   # hi:  0
+121   000000   # lo:  0
+122   000000   # cyc:  0
+123   000000   # total:  0
+124   122046   # B3 d=82 ce=39
+125   111053   # C#4 d=73 ce=44
+126   104056   # D4 d=68 ce=47
+127   075063   # E4 d=61 ce=52
+130   066072   # F#4 d=54 ce=59
+131   063075   # G4 d=51 ce=62
+132   055105   # A4 d=45 ce=70
+133   050115   # B4 d=40 ce=78
+134   100004   # F#4 dur=2
+135   040001   # C#4 dur=1
+136   040002   # D4 dur=1
+137   100003   # E4 dur=2
+140   040002   # D4 dur=1
+141   040001   # C#4 dur=1
+142   100000   # B3 dur=2
+143   040000   # B3 dur=1
+144   040002   # D4 dur=1
+145   100004   # F#4 dur=2
+146   040003   # E4 dur=1
+147   040002   # D4 dur=1
+150   140001   # C#4 dur=3
+151   040002   # D4 dur=1
+152   100003   # E4 dur=2
+153   100004   # F#4 dur=2
+154   100002   # D4 dur=2
+155   100000   # B3 dur=2
+156   140000   # B3 dur=3
+157   000000   # B3 dur=0
+160   100003   # E4 dur=2
+161   040005   # G4 dur=1
+162   100007   # B4 dur=2
+163   040006   # A4 dur=1
+164   040005   # G4 dur=1
+165   140004   # F#4 dur=3
+166   040002   # D4 dur=1
+167   100004   # F#4 dur=2
+170   040003   # E4 dur=1
+171   040002   # D4 dur=1
+172   100001   # C#4 dur=2
+173   040001   # C#4 dur=1
+174   040002   # D4 dur=1
+175   100003   # E4 dur=2
+176   100004   # F#4 dur=2
+177   100002   # D4 dur=2
+200   100000   # B3 dur=2
+201   200000   # B3 dur=4
+202   777777   # sentinel:  minus 0

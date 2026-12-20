@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: haskell-actions/setup@v2
+        with:
+          ghc-version: "9.10"
+          cabal-version: "latest"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cabal/store
+          key: ${{ runner.os }}-ghc9.10-${{ hashFiles('tx0.cabal') }}
+          restore-keys: |
+            ${{ runner.os }}-ghc9.10-
+      - name: Build, test, and verify JS parity
+        run: |
+          cabal update
+          cabal build all
+          cabal test --test-show-details=always
+          make test-js

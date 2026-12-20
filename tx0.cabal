@@ -1,0 +1,55 @@
+cabal-version: 3.0
+name:          tx0
+version:       0.1.0.0
+synopsis:      Music from one bit of a 1956 MIT computer: a TX-0 emulator, loudspeaker synth, and live assembly console
+license:       MIT
+license-file:  LICENSE
+build-type:    Simple
+
+common shared
+  default-language: GHC2021
+  ghc-options:
+    -Wall -Wcompat -Wincomplete-uni-patterns -Wincomplete-record-updates
+    -Werror=incomplete-patterns
+  build-depends:    base >=4.20 && <5
+
+library
+  import:          shared
+  hs-source-dirs:  src
+  exposed-modules:
+    TX0.Audio
+    TX0.Machine
+    TX0.Options
+    TX0.Signal
+    TX0.Text
+    TX0.Timeline
+    TX0.Wav
+    TX0.Word
+  build-depends:
+    , bytestring
+    , containers
+
+executable tx0-audio
+  import:         shared
+  hs-source-dirs: app
+  main-is:        Main.hs
+  -- A backstop, not the bound: the sound streams in constant memory.
+  ghc-options:    -rtsopts "-with-rtsopts=-M256M"
+  build-depends:
+    , bytestring
+    , directory
+    , tx0
+
+test-suite spec
+  import:         shared
+  type:           exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is:        Main.hs
+  ghc-options:    -rtsopts "-with-rtsopts=-M1G"
+  build-depends:
+    , bytestring
+    , containers
+    , tasty
+    , tasty-hunit
+    , tasty-quickcheck
+    , tx0

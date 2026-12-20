@@ -1,0 +1,202 @@
+[
+  {
+    "id": "bach",
+    "file": "bach.tx0",
+    "seconds": 10,
+    "words": 134,
+    "work": "J.S. Bach, Prelude in C Major (BWV 846) bars 1-4",
+    "sound": "Baroque 16th-note arpeggios resolving to C5",
+    "spotlights": [
+      {
+        "addr": "000021",
+        "label": "4 ops in 1 word",
+        "note": "Word 640740 packs clr (0.8), pen (1.1), com (1.2), and cyr (1.3-1.4) into one 12 us instruction."
+      },
+      {
+        "addr": "000011",
+        "label": "In-place table rewind",
+        "note": "Self-modifying add increments through each chord table, then subtracts 3 or 5 to replay patterns."
+      }
+    ]
+  },
+  {
+    "id": "daisy",
+    "file": "daisy.tx0",
+    "seconds": 9,
+    "words": 60,
+    "work": "Daisy Bell in G major, 3/4 waltz opening phrase",
+    "sound": "1961 computer-music classic played on bit 14",
+    "spotlights": [
+      {
+        "addr": "000004",
+        "label": "cll cyl doubles duration",
+        "note": "One word (700031) strips the upper pitch field with cll and rotates AC left with amb pad cry."
+      },
+      {
+        "addr": "000025",
+        "label": "Residual-AC pitch loop",
+        "note": "Adding 16 exits when AC wraps across zero, leaving +16 already in AC to seed the next half-cycle."
+      }
+    ]
+  },
+  {
+    "id": "korobeiniki",
+    "file": "korobeiniki.tx0",
+    "seconds": 12,
+    "words": 124,
+    "work": "Korobeiniki (Tetris Theme A), full 8-bar A-section",
+    "sound": "Brisk B-minor folk melody tuned within 7.5 cents",
+    "spotlights": [
+      {
+        "addr": "000011",
+        "label": "One math test for rests",
+        "note": "After ~dur, adding 1 is positive (+1) only for rests (dur=0) and equals -(dur-1) for played notes."
+      },
+      {
+        "addr": "000025",
+        "label": "Indexed scale lookup",
+        "note": "Adding base instruction 200124 to the 3-bit pitch index synthesizes add 000124..000133 at runtime."
+      }
+    ]
+  },
+  {
+    "id": "megalovania",
+    "file": "megalovania.tx0",
+    "seconds": 9,
+    "words": 117,
+    "work": "Four-bar chromatic bass progression with melody table",
+    "sound": "Opening riff on bit 14, D-C-B-Bb over eight seconds",
+    "spotlights": [
+      {
+        "addr": "000002",
+        "label": "Live bass-slot patch",
+        "note": "Each bar writes its bass note straight into melody slots b_0 and b_1 without copying the phrase."
+      },
+      {
+        "addr": "000053",
+        "label": "Stepped gap table",
+        "note": "Steps an add instruction across a parallel table of precomputed staccato waits from 20 to 145 ms."
+      }
+    ]
+  },
+  {
+    "id": "arp",
+    "file": "arp.tx0",
+    "seconds": 10,
+    "words": 106,
+    "work": "Fast 35 Hz triad arpeggiation across nine chords",
+    "sound": "Shimmering 1-bit chiptune chords (Am-F-C-G-Dm-E)",
+    "spotlights": [
+      {
+        "addr": "000007",
+        "label": "In-place triad rewind",
+        "note": "Steps through 3 packed chord tones per pass, then subtracts 3 to cycle 11 times before advancing."
+      },
+      {
+        "addr": "000017",
+        "label": "LR register cache",
+        "note": "Reloads the packed note from the Live Register with cla lmb pad while unpacking both fields."
+      }
+    ]
+  },
+  {
+    "id": "op87",
+    "file": "op87.tx0",
+    "seconds": 17,
+    "words": 130,
+    "work": "Syncopated six-phrase study in D-flat major (Op. 87)",
+    "sound": "Eight-bar D-flat major melody tuned within 5.7 cents",
+    "spotlights": [
+      {
+        "addr": "000003",
+        "label": "mlr cyl: cache and shift",
+        "note": "Word 600231 runs amb (1.2), mlr (1.3-1.4), pad (1.5), and cry (1.7) to save the note in LR while starting the 4-bit rotate."
+      },
+      {
+        "addr": "000107",
+        "label": "1-op cyr dual-note patch",
+        "note": "Putting C4 at scale index 3 makes C4(2) (100003) the exact right-rotate of Ab4(4) (200006), patching both Pass-2 slots from one word."
+      }
+    ]
+  },
+  {
+    "id": "shepard",
+    "file": "shepard.tx0",
+    "seconds": 5,
+    "words": 166,
+    "work": "Three-octave pulse-weighted chromatic scale",
+    "sound": "Tones that climb without getting higher",
+    "spotlights": [
+      {
+        "addr": "000120",
+        "label": "Mirrored slot walks",
+        "note": "Walks the 8-word width table forward (+1) for high pulses and backward (-1) for low gaps: L(s) = H(7-s)."
+      },
+      {
+        "addr": "000056",
+        "label": "Complemented sum trick",
+        "note": "Stores ~u0, ~u1, and ~u2 so ones' complement additions directly produce all 8 subsets ~(u_sum)."
+      }
+    ]
+  },
+  {
+    "id": "recaman",
+    "file": "recaman.tx0",
+    "seconds": 9,
+    "words": 110,
+    "work": "Recaman's sequence (n=1..64) with visited bitmap in core",
+    "sound": "Spiraling two-octave D-minor melodic arcs",
+    "spotlights": [
+      {
+        "addr": "000013",
+        "label": "Core-memory bitmap",
+        "note": "Stores a minus-zero flag in core words 001000..001777 and mutates add 1000 / sto 1000 to index it."
+      },
+      {
+        "addr": "000005",
+        "label": "Ones'-comp zero guard",
+        "note": "Adding cur to ~n leaves minus zero (sign bit 1) when cur == n, catching both cur - n <= 0 cases at once."
+      }
+    ]
+  },
+  {
+    "id": "turing",
+    "file": "turing.tx0",
+    "seconds": 9,
+    "words": 164,
+    "work": "18-bit LFSR pentatonic sequencer across four generations",
+    "sound": "Evolving D-minor pentatonic hook over moving bass roots",
+    "spotlights": [
+      {
+        "addr": "000063",
+        "label": "18-bit LFSR tap",
+        "note": "When cyr shifts bit 17 into the sign bit, trn branches here so LR's tap 002000 (x^18 + x^11 + 1) XORs AC."
+      },
+      {
+        "addr": "000036",
+        "label": "Shared fill and mutate",
+        "note": "One LFSR loop populates all 8 motif slots first, then retargets st_dr to mutate 2 slots per generation."
+      }
+    ]
+  },
+  {
+    "id": "drums",
+    "file": "drums.tx0",
+    "seconds": 5,
+    "words": 165,
+    "work": "A 32-step sequencer of kicks, snares, and hats",
+    "sound": "Two-bar drum pattern near 120 BPM",
+    "spotlights": [
+      {
+        "addr": "000242",
+        "label": "8 steps per 18-bit word",
+        "note": "Packs 32 two-bit drum hits into 4 words; repeated cyl instructions shift each pair into sign to dispatch."
+      },
+      {
+        "addr": "000155",
+        "label": "Timed nop noise hold",
+        "note": "Seven opr nop cycles stretch LFSR transitions for crunchy snare body inside the shared hi-hat loop."
+      }
+    ]
+  }
+]
